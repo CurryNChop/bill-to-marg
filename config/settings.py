@@ -15,7 +15,14 @@ def env_list(name, default=""):
 
 
 DEBUG = env_bool("DJANGO_DEBUG", False)
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or ("dev-only-not-secret" if DEBUG else None)
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY and (os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")):
+    # No key set (a fresh Vercel project): derive a stable one from the database address, which holds its password.
+    import hashlib
+
+    SECRET_KEY = hashlib.sha256(("bill-to-marg:" + (os.environ.get("DATABASE_URL") or os.environ["POSTGRES_URL"])).encode()).hexdigest()
+if not SECRET_KEY and DEBUG:
+    SECRET_KEY = "dev-only-not-secret"
 if not SECRET_KEY:
     raise RuntimeError("Set DJANGO_SECRET_KEY (or DJANGO_DEBUG=1 on a laptop).")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")

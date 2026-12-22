@@ -24,7 +24,7 @@ non-commercial use.
 2. In the project, open **Storage > Create Database > Neon** (free plan) and connect it to the project. Pick an
    Asia region if offered. This adds `DATABASE_URL`.
 3. In **Settings > Environment Variables** add:
-   - `DJANGO_SECRET_KEY`: a long random string (`python3 -c "import secrets; print(secrets.token_urlsafe(50))"`)
+   - `DJANGO_SECRET_KEY` (optional): a long random string. Without it, the app derives one from the database address.
    - `GEMINI_API_KEY`: your Google AI Studio key
    - `ADMIN_USERNAME` and `ADMIN_PASSWORD`: your own admin login, created on the next deploy
 4. **Deployments > Redeploy.** Each deploy runs `build.py`, which applies database changes and creates the admin login.
