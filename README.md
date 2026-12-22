@@ -31,7 +31,7 @@ non-commercial use.
 5. Open `https://<your-project>.vercel.app/admin/`, sign in, add the shop's login under **Users**, then add a
    **Shop** with that user as a member. The shop signs in at `https://<your-project>.vercel.app/`.
 
-Every push to `main` deploys again by itself. Functions run in Mumbai (`bom1`, set in `vercel.json`) and may take
+Every push to `main` deploys again by itself. Functions run in Singapore (`sin1`, set in `vercel.json`, next to the Neon database) and may take
 up to 5 minutes per request, which covers reading a bill.
 
 The app also runs on other hosts that give it a `DATABASE_URL` (Render, Railway and the like) with the same settings,
