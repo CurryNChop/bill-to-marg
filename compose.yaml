@@ -1,0 +1,29 @@
+# Runs behind an existing Caddy container: set PROXY_NETWORK in .env to the Docker network Caddy is on.
+name: bill-to-marg
+
+services:
+  app:
+    build: .
+    image: bill-to-marg:latest
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - bill_data:/data          # the SQLite database and every bill photo live here
+    mem_limit: 300m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,os; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/login/', headers={'Host': os.environ['DJANGO_ALLOWED_HOSTS'].split(',')[0], 'X-Forwarded-Proto': 'https'}), timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      proxy:
+        aliases: [bill-to-marg]
+
+volumes:
+  bill_data:
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK:-proxy}
+    external: true

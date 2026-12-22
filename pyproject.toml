@@ -1,0 +1,19 @@
+[project]
+name = "bill-to-marg"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "Django>=5.2.8,<5.3",
+    "django-axes>=7,<9",
+    "dj-database-url>=2.3,<4",
+    "psycopg[binary]>=3.2,<4",
+    "gunicorn>=23,<24",
+    "whitenoise>=6.9,<7",
+    "requests>=2.32,<3",
+]
+
+[tool.vercel]
+entrypoint = "config.wsgi:application"
+
+[tool.vercel.scripts]
+build = "python build.py"

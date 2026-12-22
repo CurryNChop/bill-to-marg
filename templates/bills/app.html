@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body %}
+<main>
+{% if not shop %}<div class="flag">This login isn't linked to a shop yet. Ask the admin to add it to one.</div>{% endif %}
+<header>
+  <div class="top-bar"><span class="tab">Purchase bills</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<span class="mut">{{ shop.name|default:"No shop" }} · {{ user.get_username }}</span> <button type="submit" style="min-height:36px;font-size:14px">Sign out</button></form></div>
+  <h1>Bill to Marg</h1>
+  <p class="mut">Photograph distributor bills as they come in, save them, then make one Marg import file for all of them.</p>
+  <nav role="tablist">
+    <button role="tab" id="t-new" aria-selected="true" type="button">New bill</button>
+    <button role="tab" id="t-saved" aria-selected="false" type="button">Saved bills <span id="count"></span></button>
+  </nav>
+</header>
+
+<div id="v-new">
+<section>
+  <h2 id="form-title">1. Bill photos</h2>
+  <div class="drop" id="drop">
+    <div class="row">
+      <button class="main" id="b-cam" type="button">Take photo</button>
+      <button id="b-pick" type="button">Choose photos</button>
+      <input id="f-cam" type="file" accept="image/*" capture="environment" hidden>
+      <input id="f-pick" type="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="note" id="photo-note">Add every page of one bill, in order. Flat, well-lit photos read best. Reading saves the bill first.</p>
+    <div class="row">
+      <button class="main" id="b-read" type="button" disabled>Read bill</button>
+      <button id="b-stop" type="button" hidden>Stop</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Check the bill</h2>
+  <p class="note" id="sample-note">Sample bill shown. Adding photos replaces it.</p>
+  <div class="grid" id="head"></div>
+</section>
+
+<section>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Items</h2><button id="b-add" type="button">Add item</button></div>
+  <div id="items"></div>
+  <div class="sum" id="sum"></div>
+  <div class="flag" id="total-flag" hidden></div>
+</section>
+
+<div class="bar">
+  <div class="row">
+    <button class="main" id="b-save" type="button">Save bill</button>
+    <button id="b-new" type="button">Start a new bill</button>
+    <button id="b-one" type="button">Download Marg file for this bill</button>
+  </div>
+  <div class="status" id="save-status" role="status"></div>
+</div>
+</div>
+
+<div id="v-saved" hidden>
+<section>
+  <div class="filters" id="filters">
+    <button type="button" data-f="open" aria-pressed="true">Not exported</button>
+    <button type="button" data-f="unread" aria-pressed="false">Not read yet</button>
+    <button type="button" data-f="all" aria-pressed="false">All</button>
+  </div>
+  <div class="row" style="margin-bottom:12px">
+    <label class="row" style="flex-direction:row;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="sel-all"> Select all shown</label>
+  </div>
+  <div class="bills" id="bills"></div>
+</section>
+<div class="bar">
+  <div class="row">
+    <button class="main" id="b-export" type="button" disabled>Make Marg file for selected</button>
+    <button id="b-readall" type="button" disabled>Read selected bills</button>
+    <button id="b-zip" type="button" disabled>One file per bill (zip)</button>
+    <button id="b-plain" type="button" disabled>Plain CSV</button>
+  </div>
+  <div class="status" id="list-status" role="status"></div>
+  <details><summary class="mut">How to import into Marg</summary>
+    <ol class="mut">
+      <li>Transactions, then Transaction Import, then Marg Bill Import.</li>
+      <li>Pick the downloaded file, set Import in Type to Purchase, and Accept.</li>
+      <li>Choose the supplier ledger for each bill, match any new items once, then save with Ctrl+W.</li>
+    </ol>
+    <p class="note">If Marg takes only one bill from a combined file, use "One file per bill". The plain CSV is for Marg's XLS/CSV Bill Import, after mapping its columns once under Masters, Marg Setups, Advanced Features, Import Purchase.</p>
+  </details>
+</div>
+</div>
+
+<dialog id="confirm"><p id="confirm-text"></p><div class="row" style="justify-content:flex-end"><button type="button" id="c-no">Keep it</button><button type="button" class="main" id="c-yes">Delete</button></div></dialog>
+</main>
+
+
+<script src="{% static 'bills/core.js' %}"></script>
+<script src="{% static 'bills/app.js' %}"></script>
+{% endblock %}

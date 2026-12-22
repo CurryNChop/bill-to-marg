@@ -1,0 +1,13 @@
+# Add this block to your Caddyfile, then reload Caddy.
+bills.example.com {
+	encode zstd gzip
+	request_body {
+		max_size 60MB
+	}
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data:; frame-ancestors 'none'"
+		Permissions-Policy "camera=(), geolocation=(), payment=()"
+		X-Robots-Tag "noindex, nofollow"
+	}
+	reverse_proxy bill-to-marg:8000
+}
